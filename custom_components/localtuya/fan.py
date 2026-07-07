@@ -70,8 +70,8 @@ class LocalTuyaFan(LocalTuyaEntity, FanEntity):
         self._direction = None
         self._percentage = None
         self._speed_range = (
-            self._config.get(CONF_FAN_SPEED_MIN),
-            self._config.get(CONF_FAN_SPEED_MAX),
+            int(self._config.get(CONF_FAN_SPEED_MIN, 1)),
+            int(self._config.get(CONF_FAN_SPEED_MAX, 9)),
         )
         self._ordered_list = self._config.get(CONF_FAN_ORDERED_LIST).split(",")
 
@@ -220,10 +220,12 @@ class LocalTuyaFan(LocalTuyaEntity, FanEntity):
                 self._ordered_list,
             )
             if current_speed is not None:
-                self._percentage = ordered_list_item_to_percentage(
-                    self._ordered_list, str(current_speed)
-                )
-
+                if str(current_speed) not in self._ordered_list:
+                    self._percentage = None
+                else:
+                    self._percentage = ordered_list_item_to_percentage(
+                        self._ordered_list, str(current_speed)
+                    )
         else:
             _LOGGER.debug(
                 "Fan current_speed ranged_value_to_percentage: %s from %s",
